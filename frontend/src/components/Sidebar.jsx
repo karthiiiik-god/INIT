@@ -1,4 +1,4 @@
-import { Activity, ChevronLeft, ChevronRight, FileClock, FileUp, Fingerprint, LayoutDashboard, Search, Shield, ShieldAlert } from 'lucide-react'
+import { Activity, ChevronLeft, ChevronRight, FileClock, FileUp, Fingerprint, LayoutDashboard, Mail, Search, Shield, ShieldAlert } from 'lucide-react'
 
 const links = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -6,6 +6,9 @@ const links = [
   { id: 'upload', label: 'Upload evidence', icon: FileUp },
   { id: 'incidents', label: 'Detected incidents', icon: ShieldAlert },
   { id: 'investigations', label: 'Investigations', icon: FileClock },
+  { id: 'email_security', label: 'Email security', icon: Mail },
+  { id: 'phishing', label: 'Phishing analysis', icon: ShieldAlert },
+  { id: 'email_investigations', label: 'Email investigations', icon: FileClock },
 ]
 
 export default function Sidebar({ active, onNavigate, collapsed, onToggle }) {
