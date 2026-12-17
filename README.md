@@ -76,7 +76,7 @@ For later runs, **do not recreate `.venv` or reinstall packages**. In the backen
 
 ## Sample data and API
 
-Use **Upload evidence → Download sample CSV** in the interface, or download it directly from `GET http://127.0.0.1:8000/api/sample-dataset`. Reuploading the same event rows does not create duplicate activity records or duplicate incidents.
+For Checkpoint 1, use **Upload evidence → Download sample CSV** or open the ready-to-upload [activity_samples.csv](</C:/Users/User/Documents/ChatGPT/INITCYBER/backend/sample_data/activity_samples.csv>). The API also serves a fresh copy from `GET http://127.0.0.1:8000/api/sample-dataset`. Reuploading the same event rows does not create duplicate activity records or duplicate incidents.
 
 The primary endpoints are:
 

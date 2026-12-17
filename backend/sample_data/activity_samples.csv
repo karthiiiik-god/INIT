@@ -1,0 +1,121 @@
+employee_id,employee_name,department,activity,file_name,file_sensitivity,timestamp,ip_address,status
+E-1042,Avery Morgan,Finance,file preview,Q4_Forecast.xlsx,Confidential,2026-12-11T12:02:12.485525,10.24.1.20,success
+E-1088,Jordan Lee,Engineering,file share,Customer_Export.csv,Restricted,2026-12-11T13:06:12.485525,10.24.2.21,success
+E-1103,Samira Khan,Legal,file preview,Product_Roadmap.pdf,Confidential,2026-12-11T13:55:12.485525,10.24.3.22,success
+E-1147,Noah Patel,People,file share,Office_Policies.pdf,Internal,2026-12-11T15:05:12.485525,10.24.4.23,success
+E-1192,Riley Chen,Sales,file share,Team_Handbook.pdf,Public,2026-12-11T15:57:12.485525,10.24.1.24,success
+E-1231,Taylor Brooks,Research,file share,Access_Review.xlsx,Restricted,2026-12-11T16:59:12.485525,10.24.2.25,success
+E-1284,Jamie Rivera,Finance,login,Q4_Forecast.xlsx,Confidential,2026-12-11T17:58:12.485525,10.24.3.26,success
+E-1309,Casey Wilson,Engineering,login,Customer_Export.csv,Restricted,2026-12-11T18:45:12.485525,10.24.4.27,success
+E-1042,Avery Morgan,Finance,file preview,Product_Roadmap.pdf,Confidential,2026-12-11T19:55:12.485525,10.24.1.28,success
+E-1088,Jordan Lee,Engineering,file preview,Office_Policies.pdf,Internal,2026-12-11T20:37:12.485525,10.24.2.29,success
+E-1103,Samira Khan,Legal,file edit,Team_Handbook.pdf,Public,2026-12-11T21:35:12.485525,10.24.3.30,success
+E-1147,Noah Patel,People,login,Access_Review.xlsx,Restricted,2026-12-11T22:30:12.485525,10.24.4.31,success
+E-1192,Riley Chen,Sales,login,Q4_Forecast.xlsx,Confidential,2026-12-11T23:38:12.485525,10.24.1.32,success
+E-1231,Taylor Brooks,Research,file download,Customer_Export.csv,Restricted,2026-12-12T00:38:12.485525,10.24.2.33,success
+E-1284,Jamie Rivera,Finance,file edit,Product_Roadmap.pdf,Confidential,2026-12-12T01:35:12.485525,10.24.3.34,success
+E-1309,Casey Wilson,Engineering,file edit,Office_Policies.pdf,Internal,2026-12-12T02:34:12.485525,10.24.4.35,success
+E-1042,Avery Morgan,Finance,file share,Team_Handbook.pdf,Public,2026-12-12T03:22:12.485525,10.24.1.36,success
+E-1088,Jordan Lee,Engineering,file edit,Access_Review.xlsx,Restricted,2026-12-12T04:20:12.485525,10.24.2.37,success
+E-1103,Samira Khan,Legal,file share,Q4_Forecast.xlsx,Confidential,2026-12-12T05:33:12.485525,10.24.3.38,success
+E-1147,Noah Patel,People,file edit,Customer_Export.csv,Restricted,2026-12-12T06:23:12.485525,10.24.4.39,success
+E-1192,Riley Chen,Sales,login,Product_Roadmap.pdf,Confidential,2026-12-12T07:16:12.485525,10.24.1.40,success
+E-1231,Taylor Brooks,Research,file share,Office_Policies.pdf,Internal,2026-12-12T08:19:12.485525,10.24.2.41,success
+E-1284,Jamie Rivera,Finance,file preview,Team_Handbook.pdf,Public,2026-12-12T09:19:12.485525,10.24.3.42,success
+E-1309,Casey Wilson,Engineering,file edit,Access_Review.xlsx,Restricted,2026-12-12T10:20:12.485525,10.24.4.43,success
+E-1042,Avery Morgan,Finance,file download,Q4_Forecast.xlsx,Confidential,2026-12-12T11:52:12.485525,10.24.1.44,success
+E-1042,Avery Morgan,Finance,file download,Q4_Forecast.xlsx,Confidential,2026-12-12T11:57:12.485525,10.24.2.45,success
+E-1042,Avery Morgan,Finance,file download,Q4_Forecast.xlsx,Confidential,2026-12-12T12:02:12.485525,10.24.3.46,success
+E-1042,Avery Morgan,Finance,file download,Q4_Forecast.xlsx,Confidential,2026-12-12T12:07:12.485525,10.24.4.47,success
+E-1042,Avery Morgan,Finance,file download,Q4_Forecast.xlsx,Confidential,2026-12-12T12:12:12.485525,10.24.1.48,success
+E-1042,Avery Morgan,Finance,file download,Q4_Forecast.xlsx,Confidential,2026-12-12T12:17:12.485525,10.24.2.49,success
+E-1042,Avery Morgan,Finance,file download,Q4_Forecast.xlsx,Confidential,2026-12-12T12:22:12.485525,10.24.3.50,success
+E-1309,Casey Wilson,Engineering,login,Customer_Export.csv,Restricted,2026-12-12T18:08:12.485525,10.24.4.51,success
+E-1042,Avery Morgan,Finance,login,Product_Roadmap.pdf,Confidential,2026-12-12T19:04:12.485525,10.24.1.52,success
+E-1088,Jordan Lee,Engineering,file share,Office_Policies.pdf,Internal,2026-12-12T19:46:12.485525,10.24.2.53,success
+E-1103,Samira Khan,Legal,file share,Team_Handbook.pdf,Public,2026-12-12T20:51:12.485525,10.24.3.54,success
+E-1147,Noah Patel,People,file download,Access_Review.xlsx,Restricted,2026-12-12T21:43:12.485525,10.24.4.55,success
+E-1192,Riley Chen,Sales,file share,Q4_Forecast.xlsx,Confidential,2026-12-12T22:43:12.485525,10.24.1.56,success
+E-1231,Taylor Brooks,Research,file share,Customer_Export.csv,Restricted,2026-12-12T23:51:12.485525,10.24.2.57,success
+E-1284,Jamie Rivera,Finance,login,Product_Roadmap.pdf,Confidential,2026-12-13T00:40:12.485525,10.24.3.58,success
+E-1309,Casey Wilson,Engineering,login,Office_Policies.pdf,Internal,2026-12-13T01:41:12.485525,10.24.4.59,success
+E-1042,Avery Morgan,Finance,file preview,Team_Handbook.pdf,Public,2026-12-13T02:46:12.485525,10.24.1.60,success
+E-1088,Jordan Lee,Engineering,login,Access_Review.xlsx,Restricted,2026-12-13T03:47:12.485525,10.24.2.61,success
+E-1103,Samira Khan,Legal,file edit,Q4_Forecast.xlsx,Confidential,2026-12-13T04:45:12.485525,10.24.3.62,success
+E-1147,Noah Patel,People,login,Customer_Export.csv,Restricted,2026-12-13T05:35:12.485525,10.24.4.63,success
+E-1192,Riley Chen,Sales,file share,Product_Roadmap.pdf,Confidential,2026-12-13T06:40:12.485525,10.24.1.64,success
+E-1231,Taylor Brooks,Research,login,Office_Policies.pdf,Internal,2026-12-13T07:34:12.485525,10.24.2.65,success
+E-1284,Jamie Rivera,Finance,login,Team_Handbook.pdf,Public,2026-12-13T08:26:12.485525,10.24.3.66,success
+E-1309,Casey Wilson,Engineering,file edit,Access_Review.xlsx,Restricted,2026-12-13T09:26:12.485525,10.24.4.67,success
+E-1042,Avery Morgan,Finance,file preview,Q4_Forecast.xlsx,Confidential,2026-12-13T10:17:12.485525,10.24.1.68,success
+E-1088,Jordan Lee,Engineering,file download,Customer_Export.csv,Restricted,2026-12-13T11:33:12.485525,10.24.2.69,success
+E-1103,Samira Khan,Legal,login,Product_Roadmap.pdf,Confidential,2026-12-13T12:28:12.485525,10.24.3.70,success
+E-1147,Noah Patel,People,login,Office_Policies.pdf,Internal,2026-12-13T13:21:12.485525,10.24.4.71,success
+E-1192,Riley Chen,Sales,file download,Team_Handbook.pdf,Public,2026-12-13T14:16:12.485525,10.24.1.72,success
+E-1231,Taylor Brooks,Research,login,Access_Review.xlsx,Restricted,2026-12-13T15:20:12.485525,10.24.2.73,success
+E-1284,Jamie Rivera,Finance,file share,Q4_Forecast.xlsx,Confidential,2026-12-13T16:19:12.485525,10.24.3.74,success
+E-1309,Casey Wilson,Engineering,login,Customer_Export.csv,Restricted,2026-12-13T17:19:12.485525,10.24.4.75,success
+E-1042,Avery Morgan,Finance,file preview,Product_Roadmap.pdf,Confidential,2026-12-13T18:09:12.485525,10.24.1.76,success
+E-1088,Jordan Lee,Engineering,file edit,Office_Policies.pdf,Internal,2026-12-13T19:12:12.485525,10.24.2.77,success
+E-1103,Samira Khan,Legal,file preview,Team_Handbook.pdf,Public,2026-12-13T20:10:12.485525,10.24.3.78,success
+E-1147,Noah Patel,People,file share,Access_Review.xlsx,Restricted,2026-12-13T21:02:12.485525,10.24.4.79,success
+E-1192,Riley Chen,Sales,login,Q4_Forecast.xlsx,Confidential,2026-12-13T21:57:12.485525,10.24.1.80,success
+E-1231,Taylor Brooks,Research,login,Customer_Export.csv,Restricted,2026-12-13T23:05:12.485525,10.24.2.81,success
+E-1284,Jamie Rivera,Finance,file preview,Product_Roadmap.pdf,Confidential,2026-12-13T23:56:12.485525,10.24.3.82,success
+E-1309,Casey Wilson,Engineering,login,Office_Policies.pdf,Internal,2026-12-14T00:57:12.485525,10.24.4.83,success
+E-1042,Avery Morgan,Finance,file preview,Team_Handbook.pdf,Public,2026-12-14T01:50:12.485525,10.24.1.84,success
+E-1088,Jordan Lee,Engineering,login,Access_Review.xlsx,Restricted,2026-12-14T02:46:12.485525,10.24.2.85,success
+E-1103,Samira Khan,Legal,login,Q4_Forecast.xlsx,Confidential,2026-12-14T03:40:12.485525,10.24.3.86,success
+E-1147,Noah Patel,People,file preview,Customer_Export.csv,Restricted,2026-12-14T04:38:12.485525,10.24.4.87,success
+E-1103,Samira Khan,Legal,restricted file access,Restricted_Case_Files.zip,Restricted,2026-12-14T11:52:12.485525,10.24.1.88,denied
+E-1103,Samira Khan,Legal,restricted file access,Restricted_Case_Files.zip,Restricted,2026-12-14T11:57:12.485525,10.24.2.89,denied
+E-1103,Samira Khan,Legal,restricted file access,Restricted_Case_Files.zip,Restricted,2026-12-14T12:02:12.485525,10.24.3.90,denied
+E-1103,Samira Khan,Legal,restricted file access,Restricted_Case_Files.zip,Restricted,2026-12-14T12:07:12.485525,10.24.4.91,denied
+E-1103,Samira Khan,Legal,restricted file access,Restricted_Case_Files.zip,Restricted,2026-12-14T12:12:12.485525,10.24.1.92,denied
+E-1088,Jordan Lee,Engineering,file share,Customer_Export.csv,Restricted,2026-12-14T10:34:12.485525,10.24.2.93,success
+E-1103,Samira Khan,Legal,file edit,Product_Roadmap.pdf,Confidential,2026-12-14T11:28:12.485525,10.24.3.94,success
+E-1147,Noah Patel,People,file preview,Office_Policies.pdf,Internal,2026-12-14T12:32:12.485525,10.24.4.95,success
+E-1192,Riley Chen,Sales,file share,Team_Handbook.pdf,Public,2026-12-14T13:38:12.485525,10.24.1.96,success
+E-1231,Taylor Brooks,Research,login,Access_Review.xlsx,Restricted,2026-12-14T14:22:12.485525,10.24.2.97,success
+E-1284,Jamie Rivera,Finance,file share,Q4_Forecast.xlsx,Confidential,2026-12-14T15:23:12.485525,10.24.3.98,success
+E-1309,Casey Wilson,Engineering,login,Customer_Export.csv,Restricted,2026-12-14T16:32:12.485525,10.24.4.99,success
+E-1042,Avery Morgan,Finance,file download,Product_Roadmap.pdf,Confidential,2026-12-14T17:31:12.485525,10.24.1.100,success
+E-1088,Jordan Lee,Engineering,file share,Office_Policies.pdf,Internal,2026-12-14T18:19:12.485525,10.24.2.101,success
+E-1103,Samira Khan,Legal,file preview,Team_Handbook.pdf,Public,2026-12-14T19:21:12.485525,10.24.3.102,success
+E-1147,Noah Patel,People,file download,Access_Review.xlsx,Restricted,2026-12-14T20:10:12.485525,10.24.4.103,success
+E-1192,Riley Chen,Sales,file share,Q4_Forecast.xlsx,Confidential,2026-12-14T21:13:12.485525,10.24.1.104,success
+E-1231,Taylor Brooks,Research,file share,Customer_Export.csv,Restricted,2026-12-14T22:15:12.485525,10.24.2.105,success
+E-1284,Jamie Rivera,Finance,login,Product_Roadmap.pdf,Confidential,2026-12-14T23:04:12.485525,10.24.3.106,success
+E-1309,Casey Wilson,Engineering,file share,Office_Policies.pdf,Internal,2026-12-15T00:04:12.485525,10.24.4.107,success
+E-1042,Avery Morgan,Finance,login,Team_Handbook.pdf,Public,2026-12-15T00:56:12.485525,10.24.1.108,success
+E-1088,Jordan Lee,Engineering,file preview,Access_Review.xlsx,Restricted,2026-12-15T02:06:12.485525,10.24.2.109,success
+E-1103,Samira Khan,Legal,file preview,Q4_Forecast.xlsx,Confidential,2026-12-15T02:53:12.485525,10.24.3.110,success
+E-1147,Noah Patel,People,file edit,Customer_Export.csv,Restricted,2026-12-15T04:01:12.485525,10.24.4.111,success
+E-1192,Riley Chen,Sales,login,Product_Roadmap.pdf,Confidential,2026-12-15T12:52:12.485525,10.24.1.112,failed
+E-1192,Riley Chen,Sales,login,Office_Policies.pdf,Internal,2026-12-15T12:54:12.485525,10.24.2.113,failed
+E-1192,Riley Chen,Sales,login,Team_Handbook.pdf,Public,2026-12-15T12:56:12.485525,10.24.3.114,failed
+E-1192,Riley Chen,Sales,login,Access_Review.xlsx,Restricted,2026-12-15T12:58:12.485525,10.24.4.115,failed
+E-1192,Riley Chen,Sales,login,Q4_Forecast.xlsx,Confidential,2026-12-15T13:00:12.485525,10.24.1.116,failed
+E-1088,Jordan Lee,Engineering,login,Customer_Export.csv,Restricted,2026-12-15T09:56:12.485525,10.24.2.117,success
+E-1103,Samira Khan,Legal,file share,Product_Roadmap.pdf,Confidential,2026-12-15T10:41:12.485525,10.24.3.118,success
+E-1147,Noah Patel,People,file download,Office_Policies.pdf,Internal,2026-12-15T11:52:12.485525,10.24.4.119,success
+E-1309,Casey Wilson,Engineering,file deletion,archive_part_100.zip,Public,2026-12-15T19:52:12.485525,10.24.1.120,success
+E-1309,Casey Wilson,Engineering,file deletion,archive_part_101.zip,Restricted,2026-12-15T20:02:12.485525,10.24.2.121,success
+E-1309,Casey Wilson,Engineering,file deletion,archive_part_102.zip,Confidential,2026-12-15T20:12:12.485525,10.24.3.122,success
+E-1309,Casey Wilson,Engineering,file share,Customer_Export.csv,Restricted,2026-12-15T15:33:12.485525,10.24.4.123,success
+E-1042,Avery Morgan,Finance,file preview,Product_Roadmap.pdf,Confidential,2026-12-15T16:41:12.485525,10.24.1.124,success
+E-1088,Jordan Lee,Engineering,login,Office_Policies.pdf,Internal,2026-12-15T17:23:12.485525,10.24.2.125,success
+E-1103,Samira Khan,Legal,file download,Team_Handbook.pdf,Public,2026-12-15T18:25:12.485525,10.24.3.126,success
+E-1147,Noah Patel,People,file preview,Access_Review.xlsx,Restricted,2026-12-15T19:35:12.485525,10.24.4.127,success
+E-1284,Jamie Rivera,Finance,external transfer,Customer_Export.csv,Restricted,2026-12-16T14:52:12.485525,10.24.1.128,success
+E-1231,Taylor Brooks,Research,file download,Customer_Export.csv,Restricted,2026-12-15T21:29:12.485525,10.24.2.129,success
+E-1284,Jamie Rivera,Finance,file preview,Product_Roadmap.pdf,Confidential,2026-12-15T22:16:12.485525,10.24.3.130,success
+E-1309,Casey Wilson,Engineering,file share,Office_Policies.pdf,Internal,2026-12-15T23:16:12.485525,10.24.4.131,success
+E-1042,Avery Morgan,Finance,file share,Team_Handbook.pdf,Public,2026-12-16T00:12:12.485525,10.24.1.132,success
+E-1088,Jordan Lee,Engineering,file download,Access_Review.xlsx,Restricted,2026-12-16T01:11:12.485525,10.24.2.133,success
+E-1103,Samira Khan,Legal,login,Q4_Forecast.xlsx,Confidential,2026-12-16T02:12:12.485525,10.24.3.134,success
+E-1147,Noah Patel,People,login,Customer_Export.csv,Restricted,2026-12-16T03:19:12.485525,10.24.4.135,success
+E-1088,Jordan Lee,Engineering,file preview,Product_Roadmap.pdf,Confidential,2026-12-17T10:52:12.485525,10.24.1.136,success
+E-1231,Taylor Brooks,Research,login,Office_Policies.pdf,Internal,2026-12-16T05:07:12.485525,10.24.2.137,success
+E-1284,Jamie Rivera,Finance,file download,Team_Handbook.pdf,Public,2026-12-16T06:07:12.485525,10.24.3.138,success
+E-1309,Casey Wilson,Engineering,file download,Access_Review.xlsx,Restricted,2026-12-16T07:02:12.485525,10.24.4.139,success
