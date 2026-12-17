@@ -1,6 +1,6 @@
 # SHIELD — Digital Forensic Investigation System
 
-SHIELD is a focused first version for **Checkpoint 1: Who leaked the data?** It analyzes employee activity CSVs, flags explainable potential data-loss incidents, and gives investigators a place to review evidence, add notes, and track case status. A detection is an investigative lead, not a conclusion about intent.
+SHIELD is a digital forensic investigation workspace for **Checkpoint 1: employee activity** and **Checkpoint 2: phishing and sender impersonation**. It analyzes supplied evidence using explainable rules and gives investigators a place to review the source, add notes, and track case status. A detection is an investigative lead, not a conclusion about intent.
 
 ## Features
 
@@ -10,6 +10,10 @@ SHIELD is a focused first version for **Checkpoint 1: Who leaked the data?** It 
 - Incident search and risk/status filters, associated source records, rule explanations, and evidence timelines.
 - Persistent investigation notes and status history: Open, Under Investigation, Resolved, and False Positive.
 - A downloadable 120-row sample dataset with known examples for exercising the detection rules.
+- Email evidence intake for `.eml`, `.txt`, and `.csv`, with preserved source content, hashes for uploaded messages, validation feedback, and duplicate suppression.
+- Static phishing and impersonation signals for sender lookalikes, claimed executive/internal identities, Reply-To mismatch, suspicious URL patterns, credential requests, urgent language, risky attachment names, and supplied SPF/DKIM/DMARC failures.
+- Explainable per-message risk scores, email investigation notes and status history, trusted-domain management, and email dashboard charts and alert lists.
+- Downloadable 120-row synthetic email dataset plus safe EML and TXT examples in `backend/sample_data/emails/`.
 
 ## Architecture
 
@@ -22,6 +26,8 @@ FastAPI routes ── Pandas CSV intake
           ├── Rule-based detection engine
           └── SQLAlchemy ── SQLite
               employees · activity_logs · incidents · investigation_notes
+              emails · email_analysis · email_indicators · email_investigations
+              trusted_domains · email_investigation_notes
 ```
 
 The frontend is in `frontend/`. The FastAPI application and SQLite database code are in `backend/app/`. The database is created at `backend/shield.db` the first time the API starts. Set `SHIELD_DATABASE_URL` to use a different SQLAlchemy database URL.
@@ -34,7 +40,7 @@ The frontend is in `frontend/`. The FastAPI application and SQLite database code
 
 ## Install and run
 
-Open two terminals from the repository root.
+Install dependencies once, then open two terminals from the repository root to run SHIELD.
 
 ### Backend (PowerShell)
 
@@ -66,6 +72,8 @@ npm run dev
 
 Open the Vite URL printed in the terminal (normally `http://127.0.0.1:5173`). API documentation is available at `http://127.0.0.1:8000/docs`.
 
+For later runs, **do not recreate `.venv` or reinstall packages**. In the backend terminal, activate the existing environment and start Uvicorn. In the frontend terminal, run `npm run dev`. Leave each server running in its own terminal; if the Vite command reports another process already owns port 5173, use that existing URL or stop its terminal with `Ctrl+C` before starting it again.
+
 ## Sample data and API
 
 Use **Upload evidence → Download sample CSV** in the interface, or download it directly from `GET http://127.0.0.1:8000/api/sample-dataset`. Reuploading the same event rows does not create duplicate activity records or duplicate incidents.
@@ -83,6 +91,25 @@ The primary endpoints are:
 | POST | `/api/incidents/{incident_id}/notes` | Add an investigation note |
 | GET | `/api/dashboard/stats` | Database-backed dashboard metrics |
 | GET | `/api/sample-dataset` | Download 120 simulated activity records |
+| POST | `/api/emails/upload` | Validate, store, and statically analyze `.eml`, `.txt`, or `.csv` files |
+| GET | `/api/emails` | Search/filter email evidence and risk results |
+| GET | `/api/emails/{email_id}` | Email evidence, indicators, metadata, and investigation history |
+| POST | `/api/emails/{email_id}/analyze` | Re-run the static rules using current trusted domains |
+| GET | `/api/emails/{email_id}/evidence` | Download the preserved original evidence |
+| GET/POST/DELETE | `/api/trusted-domains` | List, add, or deactivate trusted sender domains |
+| GET | `/api/email-investigations` | List suspicious email investigations |
+| PATCH | `/api/email-investigations/{id}/status` | Update case status and append audit history |
+| POST | `/api/email-investigations/{id}/notes` | Add an investigator note |
+| GET | `/api/email-dashboard/stats` | Database-backed email metrics, alerts, trends, and senders |
+| GET | `/api/emails/sample-dataset` | Download 120 synthetic email records |
+
+### Checkpoint 2 email analysis
+
+CSV headers are case-insensitive. `subject` and `body` are required; sender, recipient, date, Reply-To, CC, attachment filenames, and authentication results are optional. Supported aliases include `from`, `from_email`, `from_name`, `to`, `to_email`, `message`, and `email_body`. Each uploaded file is limited to 10 MB and each batch to 40 MB. Re-uploaded evidence is skipped by content fingerprint.
+
+Risk is the sum of configurable rule weights, capped at 100: Low 0–24, Medium 25–49, High 50–74, Critical 75–100. Defaults are defined in `backend/app/detection/email_engine.py`; override selected rule weights with a JSON object in `SHIELD_EMAIL_RISK_WEIGHTS`. For a real deployment, configure the sender domains with comma-separated `SHIELD_TRUSTED_DOMAINS` before the backend's first start. The demo seeds `shield.example` when no company domains are configured. Changing trusted domains affects new uploads and messages explicitly re-analyzed from the investigation drawer.
+
+This is static triage: SHIELD does not fetch URLs, execute/open attachments, follow redirects, or use an external threat-intelligence service. Authentication is reported as `NOT PROVIDED` when absent. Email risk flags need an investigator's review and do not prove that a message is malicious.
 
 ## Detection thresholds
 
@@ -109,9 +136,9 @@ Each non-empty field is required. Timestamps must be parseable. Rows with invali
 
 ## Testing
 
-This repository does not add a standalone test suite. The first-version verification checklist is to start both services, check `/api/health`, download and upload the sample CSV, inspect the analysis summary and detected incidents, open an incident, add a note, change its status, and refresh the dashboard. Invalid CSVs can be checked by removing a required header or using a malformed timestamp.
+Run the backend unit checks from `backend/` with `python -m unittest discover -s tests`. Verification also includes a production frontend build, Python compilation, API health checks, the C1 and C2 sample upload flows, deduplication, parsing of EML/TXT/CSV, email analysis and dashboard routes, status/notes persistence, trusted-domain updates, and original-evidence download.
 
 ## Scope and limitations
 
-This version implements only Checkpoint 1. It uses local SQLite, deterministic rule-based detections, and simulated sample evidence. It does not authenticate investigators, ingest a live identity provider or endpoint platform, establish attribution, generate PDFs, or implement later hackathon checkpoints. Deploy behind appropriate access controls and use a secured database before handling real employee evidence.
+SHIELD uses local SQLite, deterministic rule-based detections, and synthetic sample evidence. It does not authenticate investigators, ingest a live identity provider or endpoint platform, establish attribution, generate PDFs, or implement later hackathon checkpoints. Deploy behind appropriate access controls and use a secured database before handling real employee evidence.
 
