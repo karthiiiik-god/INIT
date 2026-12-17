@@ -1,22 +1,8 @@
-# Python
-__pycache__/
-*.py[cod]
-*.db
-*.sqlite
-*.sqlite3
+node_modules/
+dist/
 .venv/
 venv/
-
-# Node
-node_modules/
-frontend/dist/
-
-# Local environment and editor files
+__pycache__/
+*.pyc
 .env
-.env.*
-!.env.example
-.idea/
-.vscode/
-.DS_Store
-Thumbs.db
-
+*.db
