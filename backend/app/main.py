@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.database import Base, SessionLocal, engine
+from app.database import Base, SessionLocal, engine, migrate_email_schema
 from app.routes.api import router
 from app.routes.email import router as email_router, seed_trusted_domains
 
@@ -11,6 +11,7 @@ from app.routes.email import router as email_router, seed_trusted_domains
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     Base.metadata.create_all(bind=engine)
+    migrate_email_schema()
     with SessionLocal() as db:
         seed_trusted_domains(db)
     yield

@@ -28,6 +28,16 @@ if DATABASE_URL.startswith("sqlite"):
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 
 
+def migrate_email_schema(database_engine=engine):
+    """Apply narrow, additive SQLite migrations for prior SHIELD C2 databases."""
+    if database_engine.dialect.name != "sqlite":
+        return
+    with database_engine.begin() as connection:
+        columns = connection.exec_driver_sql("PRAGMA table_info('emails')").fetchall()
+        if columns and "links_json" not in {column[1] for column in columns}:
+            connection.exec_driver_sql("ALTER TABLE emails ADD COLUMN links_json TEXT NOT NULL DEFAULT '[]'")
+
+
 def get_db():
     db = SessionLocal()
     try:

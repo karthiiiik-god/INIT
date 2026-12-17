@@ -30,7 +30,7 @@ FastAPI routes ── Pandas CSV intake
               trusted_domains · email_investigation_notes
 ```
 
-The frontend is in `frontend/`. The FastAPI application and SQLite database code are in `backend/app/`. The database is created at `backend/shield.db` the first time the API starts. Set `SHIELD_DATABASE_URL` to use a different SQLAlchemy database URL.
+The frontend is in `frontend/`. The FastAPI application and SQLite database code are in `backend/app/`. The database is created at `backend/shield.db` the first time the API starts. Startup also applies a narrow additive migration for email fields missing from databases created by earlier Checkpoint 2 versions, preserving existing rows. Set `SHIELD_DATABASE_URL` to use a different SQLAlchemy database URL.
 
 ## Requirements
 

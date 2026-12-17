@@ -1,8 +1,12 @@
 import base64
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from sqlalchemy import create_engine, text
+
+from app.database import migrate_email_schema
 from app.detection.email_engine import analyze_email
 from app.services.email_parser import parse_csv_record, parse_message_bytes
 from app.services.sample_emails import sample_email_rows
@@ -33,6 +37,20 @@ class EmailParserTests(unittest.TestCase):
         self.assertEqual(parsed["sender_email"], "a@outside.example")
         self.assertTrue(parsed["attachments"][0]["metadata_only"])
         self.assertIsNone(parsed["attachments"][0]["sha256"])
+
+
+class DatabaseMigrationTests(unittest.TestCase):
+    def test_additive_links_migration_preserves_existing_email_rows(self):
+        with tempfile.TemporaryDirectory() as directory:
+            test_engine = create_engine(f"sqlite:///{Path(directory, 'legacy.db').as_posix()}")
+            with test_engine.begin() as connection:
+                connection.exec_driver_sql("CREATE TABLE emails (id TEXT PRIMARY KEY, body TEXT NOT NULL)")
+                connection.exec_driver_sql("INSERT INTO emails (id, body) VALUES ('old-email', 'preserve this evidence')")
+            migrate_email_schema(test_engine)
+            with test_engine.connect() as connection:
+                row = connection.execute(text("SELECT id, body, links_json FROM emails WHERE id='old-email'")).one()
+            self.assertEqual(tuple(row), ("old-email", "preserve this evidence", "[]"))
+            test_engine.dispose()
 
 
 class EmailDetectionTests(unittest.TestCase):
