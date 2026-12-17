@@ -1,0 +1,5 @@
+From: IT Support <it-support@outside.example>
+To: analyst@shield.example
+Subject: Password expires today
+
+This plain text message demonstrates .txt ingestion. Confirm your password at https://tinyurl.com/shield-login before the account is suspended.

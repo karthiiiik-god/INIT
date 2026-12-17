@@ -1,0 +1,10 @@
+From: Alex Morgan, CEO <alex.morgan@shieId.example>
+To: finance@shield.example
+Reply-To: payment-desk@outside.example
+Date: Tue, 15 Dec 2026 11:45:00 +0000
+Subject: Urgent confidential wire transfer
+Authentication-Results: shield.example; spf=softfail; dkim=pass; dmarc=fail
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+
+Please arrange this wire transfer within 24 hours. Keep this confidential and reply to me directly.
