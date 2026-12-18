@@ -24,14 +24,23 @@ export default function App() {
   const [page, setPage] = useState('dashboard'); const [refreshKey, setRefreshKey] = useState(0)
   const [selectedIncident, setSelectedIncident] = useState(null); const [selectedEmail, setSelectedEmail] = useState(null); const [sidebarCollapsed, setSidebarCollapsed] = useState(false); const [mobileOpen, setMobileOpen] = useState(false)
   const [authUser, setAuthUser] = useState(null); const [authLoading, setAuthLoading] = useState(true)
+  const [sessionMessage, setSessionMessage] = useState('')
   useEffect(() => { api.get('/auth/me').then(({ data }) => { setAuthUser(data.user); setPage(homePage(data.user)) }).catch(() => setAuthUser(null)).finally(() => setAuthLoading(false)) }, [])
+  useEffect(() => {
+    const handleExpiredSession = () => {
+      setAuthUser(null); setPage('dashboard'); setSelectedIncident(null); setSelectedEmail(null)
+      setSessionMessage('Your SHIELD session expired. Sign in again to continue.')
+    }
+    window.addEventListener('shield:session-expired', handleExpiredSession)
+    return () => window.removeEventListener('shield:session-expired', handleExpiredSession)
+  }, [])
   useEffect(() => { window.scrollTo(0, 0) }, [page])
   const navigate = (next) => { setPage(next); setMobileOpen(false) }
   const updated = () => setRefreshKey((value) => value + 1)
-  const signedIn = (user) => { setAuthUser(user); setPage(homePage(user)) }
+  const signedIn = (user) => { setSessionMessage(''); setAuthUser(user); setPage(homePage(user)) }
   const signOut = async () => { try { await api.post('/auth/logout') } catch {} setAuthUser(null); setPage('dashboard'); setSelectedIncident(null); setSelectedEmail(null) }
   if (authLoading) return <div className="auth-screen"><div className="auth-loading">Loading SHIELD session…</div></div>
-  if (!authUser) return <Login onAuthenticated={signedIn} />
+  if (!authUser) return <Login onAuthenticated={signedIn} sessionMessage={sessionMessage} />
   if (authUser.must_change_password) return <ChangePassword onDone={() => { setAuthUser(null); setPage('dashboard') }} />
   return <div className="app-shell">
     <Sidebar active={page} onNavigate={navigate} collapsed={sidebarCollapsed} onToggle={() => setSidebarCollapsed((value) => !value)} user={authUser} />

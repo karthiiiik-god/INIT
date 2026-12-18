@@ -33,6 +33,15 @@ api.interceptors.request.use((config) => {
   return config
 })
 
+api.interceptors.response.use((response) => response, (error) => {
+  const url = (error?.config?.url || '').split('?')[0]
+  const isPublicAuthRequest = ['/auth/login', '/auth/verify-otp', '/auth/me', '/auth/logout'].includes(url)
+  if (error?.response?.status === 401 && !isPublicAuthRequest && typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('shield:session-expired'))
+  }
+  return Promise.reject(error)
+})
+
 export function getErrorMessage(error) {
   const detail = error?.response?.data?.detail
   if (typeof detail === 'string') return detail

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Fingerprint, KeyRound, Mail, Shield } from 'lucide-react'
 import api, { getErrorMessage } from '../services/api.js'
 
-export function Login({ onAuthenticated }) {
+export function Login({ onAuthenticated, sessionMessage = '' }) {
   const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
   const [mode, setMode] = useState('login')
@@ -103,7 +103,7 @@ export function Login({ onAuthenticated }) {
       <button type="button" className="text-button auth-back" disabled={busy} onClick={() => { setChallenge(null); setOtp(''); setError(''); setMode('login') }}>Back</button>
     </form>}
     {!challenge && mode === 'login' && <button type="button" className="text-button auth-back" disabled={busy} onClick={() => { setMode('request'); setError(''); setNotice('') }}>Request first-time access</button>}
-    {notice && <div className="identity-notice" role="status">{notice}</div>}
+    {(notice || (!challenge && sessionMessage)) && <div className="identity-notice" role="status">{notice || sessionMessage}</div>}
     {error && <p className="auth-error" role="alert">{error}</p>}
     <div className="auth-footnote"><span className="online-dot" /> MFA required <i /> Session protected</div>
   </section></div>
