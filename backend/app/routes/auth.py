@@ -247,7 +247,7 @@ def verify_otp(payload: OtpVerifyRequest, request: Request, response: Response, 
         db.commit()
         discard_development_otp(challenge.id)
         if not is_bootstrap_admin:
-            return {"access_pending": True, "message": "OTP verified. This browser device is waiting for administrator approval.", "device_status": "PENDING"}
+            return {"access_pending": True, "message": "Code verified. Ask your administrator to approve this browser under Access approvals → Device enrollment, then sign in again.", "device_status": "PENDING"}
     elif registration.device.employee_id != challenge.user.employee_id:
         challenge.used_at = now
         _event(db, request, "DEVICE_LOGIN", "FAILURE", "DEVICE_EMPLOYEE_MISMATCH", challenge.user)
@@ -260,7 +260,7 @@ def verify_otp(payload: OtpVerifyRequest, request: Request, response: Response, 
         db.commit()
         discard_development_otp(challenge.id)
         if registration.device.status == "PENDING":
-            return {"access_pending": True, "message": "OTP verified. This browser device is waiting for administrator approval.", "device_status": "PENDING"}
+            return {"access_pending": True, "message": "Code verified. Ask your administrator to approve this browser under Access approvals → Device enrollment, then sign in again.", "device_status": "PENDING"}
         raise HTTPException(status_code=403, detail="This browser device is not approved.")
 
     challenge.used_at = now
