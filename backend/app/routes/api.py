@@ -16,6 +16,7 @@ from app.detection.engine import run_detection
 from app.models import ActivityLog, Employee, Incident, InvestigationNote
 from app.schemas.api import NoteCreate, StatusUpdate
 from app.services.serialization import incident_dict
+from app.security.authorization import require_permission
 
 router = APIRouter(prefix="/api")
 REQUIRED_COLUMNS = [
@@ -85,7 +86,7 @@ def sample_dataset():
     return Response(content, media_type="text/csv", headers={"Content-Disposition": 'attachment; filename="shield_sample_activity_logs.csv"'})
 
 
-@router.post("/uploads")
+@router.post("/uploads", dependencies=[Depends(require_permission("activity:upload"))])
 async def upload_csv(file: UploadFile = File(...), db: Session = Depends(get_db)):
     filename = Path(file.filename or "upload.csv").name
     if Path(filename).suffix.casefold() != ".csv":
@@ -165,7 +166,7 @@ async def upload_csv(file: UploadFile = File(...), db: Session = Depends(get_db)
     }
 
 
-@router.get("/activities")
+@router.get("/activities", dependencies=[Depends(require_permission("activity:read"))])
 def activities(
     search: str = Query(default="", max_length=160),
     limit: int = Query(default=100, ge=1, le=500),
@@ -209,7 +210,7 @@ def _incident_query(search, risk_level, status):
     return statement
 
 
-@router.get("/incidents")
+@router.get("/incidents", dependencies=[Depends(require_permission("incident:read"))])
 def incidents(
     search: str = Query(default="", max_length=160),
     risk_level: str | None = Query(default=None),
@@ -219,7 +220,7 @@ def incidents(
     return {"items": [incident_dict(item) for item in db.scalars(_incident_query(search, risk_level, status))]}
 
 
-@router.get("/incidents/{incident_id}")
+@router.get("/incidents/{incident_id}", dependencies=[Depends(require_permission("incident:read"))])
 def incident_detail(incident_id: str, db: Session = Depends(get_db)):
     item = db.scalar(select(Incident).options(selectinload(Incident.employee), selectinload(Incident.notes)).where(Incident.id == incident_id))
     if item is None:
@@ -235,7 +236,7 @@ def incident_detail(incident_id: str, db: Session = Depends(get_db)):
     return result
 
 
-@router.patch("/incidents/{incident_id}/status")
+@router.patch("/incidents/{incident_id}/status", dependencies=[Depends(require_permission("incident:manage"))])
 def update_status(incident_id: str, payload: StatusUpdate, db: Session = Depends(get_db)):
     item = db.scalar(select(Incident).options(selectinload(Incident.employee)).where(Incident.id == incident_id))
     if item is None:
@@ -248,7 +249,7 @@ def update_status(incident_id: str, payload: StatusUpdate, db: Session = Depends
     return incident_dict(item)
 
 
-@router.post("/incidents/{incident_id}/notes")
+@router.post("/incidents/{incident_id}/notes", dependencies=[Depends(require_permission("incident:manage"))])
 def add_note(incident_id: str, payload: NoteCreate, db: Session = Depends(get_db)):
     item = db.get(Incident, incident_id)
     if item is None:
@@ -262,7 +263,7 @@ def add_note(incident_id: str, payload: NoteCreate, db: Session = Depends(get_db
     return {"id": note.id, "note": note.note, "note_type": note.note_type, "created_at": note.created_at.isoformat() + "Z"}
 
 
-@router.get("/dashboard/stats")
+@router.get("/dashboard/stats", dependencies=[Depends(require_permission("dashboard:read"))])
 def dashboard_stats(db: Session = Depends(get_db)):
     total_activities = db.scalar(select(func.count(ActivityLog.id))) or 0
     total_incidents = db.scalar(select(func.count(Incident.id))) or 0

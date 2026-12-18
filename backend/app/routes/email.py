@@ -20,6 +20,7 @@ from app.detection.email_engine import analyze_email
 from app.models import EmailAnalysis, EmailIndicator, EmailInvestigation, EmailInvestigationNote, EmailRecord, TrustedDomain
 from app.schemas.email import EmailNoteCreate, EmailStatusUpdate, TrustedDomainCreate
 from app.services.email_parser import dedupe_hash, parse_csv_record, parse_message_bytes, safe_filename
+from app.security.authorization import require_permission
 
 router = APIRouter(prefix="/api")
 MAX_EMAIL_FILE_BYTES = 10 * 1024 * 1024
@@ -43,10 +44,20 @@ def seed_trusted_domains(db: Session) -> None:
             db.add(TrustedDomain(domain=domain, label=label, is_demo=is_demo, is_active=True))
         db.commit()
     elif configured:
-        existing = {item.domain for item in db.scalars(select(TrustedDomain))}
+        rows = list(db.scalars(select(TrustedDomain)))
+        existing = {item.domain: item for item in rows}
+        for item in rows:
+            if item.is_demo and item.domain not in configured:
+                item.is_active = False
         for domain in configured:
-            if domain not in existing:
-                db.add(TrustedDomain(domain=domain, label="Configured company domain", is_active=True))
+            item = existing.get(domain)
+            if item is None:
+                db.add(TrustedDomain(domain=domain, label="Configured company domain", is_demo=False, is_active=True))
+            else:
+                item.is_demo = False
+                item.is_active = True
+                if item.label == "Synthetic sample company domain":
+                    item.label = "Configured company domain"
         db.commit()
 
 
@@ -223,7 +234,7 @@ def _email_query(
     return statement
 
 
-@router.post("/emails/upload")
+@router.post("/emails/upload", dependencies=[Depends(require_permission("email:upload"))])
 async def upload_emails(files: list[UploadFile] = File(...), db: Session = Depends(get_db)):
     if not files:
         raise HTTPException(status_code=400, detail="Choose at least one .eml, .txt, or .csv file.")
@@ -305,7 +316,7 @@ async def upload_emails(files: list[UploadFile] = File(...), db: Session = Depen
     return summary
 
 
-@router.get("/emails")
+@router.get("/emails", dependencies=[Depends(require_permission("email:read"))])
 def list_emails(
     search: str = Query(default="", max_length=240),
     severity: str | None = Query(default=None),
@@ -335,7 +346,7 @@ def sample_email_dataset():
     return Response(content, media_type="text/csv", headers={"Content-Disposition": 'attachment; filename="shield_sample_emails.csv"'})
 
 
-@router.get("/emails/{email_id}")
+@router.get("/emails/{email_id}", dependencies=[Depends(require_permission("email:read"))])
 def email_detail(email_id: str, db: Session = Depends(get_db)):
     item = db.scalar(select(EmailRecord).options(
         selectinload(EmailRecord.analysis), selectinload(EmailRecord.indicators),
@@ -346,7 +357,7 @@ def email_detail(email_id: str, db: Session = Depends(get_db)):
     return _email_dict(item, include_detail=True)
 
 
-@router.get("/emails/{email_id}/analysis")
+@router.get("/emails/{email_id}/analysis", dependencies=[Depends(require_permission("email:read"))])
 def email_analysis(email_id: str, db: Session = Depends(get_db)):
     item = db.scalar(select(EmailRecord).options(selectinload(EmailRecord.analysis), selectinload(EmailRecord.indicators)).where(EmailRecord.id == email_id))
     if item is None:
@@ -360,7 +371,7 @@ def email_analysis(email_id: str, db: Session = Depends(get_db)):
     }
 
 
-@router.post("/emails/{email_id}/analyze")
+@router.post("/emails/{email_id}/analyze", dependencies=[Depends(require_permission("email:manage"))])
 def reanalyze_email(email_id: str, db: Session = Depends(get_db)):
     item = db.scalar(select(EmailRecord).options(selectinload(EmailRecord.analysis), selectinload(EmailRecord.indicators)).where(EmailRecord.id == email_id))
     if item is None:
@@ -380,7 +391,7 @@ def reanalyze_email(email_id: str, db: Session = Depends(get_db)):
     return {"email_id": item.id, "risk_score": result["risk_score"], "severity": result["severity"], "threat_classification": result["threat_classification"], "indicators": result["indicators"]}
 
 
-@router.get("/emails/{email_id}/evidence")
+@router.get("/emails/{email_id}/evidence", dependencies=[Depends(require_permission("email:read"))])
 def download_email_evidence(email_id: str, db: Session = Depends(get_db)):
     item = db.get(EmailRecord, email_id)
     if item is None:
@@ -395,7 +406,7 @@ def download_email_evidence(email_id: str, db: Session = Depends(get_db)):
     return Response(content, media_type=media_type, headers={"Content-Disposition": f'attachment; filename="{filename}"'})
 
 
-@router.get("/email-investigations")
+@router.get("/email-investigations", dependencies=[Depends(require_permission("email:read"))])
 def list_email_investigations(
     search: str = Query(default="", max_length=240),
     severity: str | None = Query(default=None),
@@ -407,7 +418,7 @@ def list_email_investigations(
     return {"items": items["items"], "total": items["total"]}
 
 
-@router.get("/email-investigations/{investigation_id}")
+@router.get("/email-investigations/{investigation_id}", dependencies=[Depends(require_permission("email:read"))])
 def email_investigation_detail(investigation_id: str, db: Session = Depends(get_db)):
     investigation = db.scalar(select(EmailInvestigation).options(
         selectinload(EmailInvestigation.email).selectinload(EmailRecord.analysis),
@@ -423,7 +434,7 @@ def email_investigation_detail(investigation_id: str, db: Session = Depends(get_
     return result
 
 
-@router.patch("/email-investigations/{investigation_id}/status")
+@router.patch("/email-investigations/{investigation_id}/status", dependencies=[Depends(require_permission("email:investigate"))])
 def update_email_status(investigation_id: str, payload: EmailStatusUpdate, db: Session = Depends(get_db)):
     item = db.scalar(select(EmailInvestigation).options(selectinload(EmailInvestigation.email).selectinload(EmailRecord.analysis)).where(EmailInvestigation.id == investigation_id))
     if item is None:
@@ -437,7 +448,7 @@ def update_email_status(investigation_id: str, payload: EmailStatusUpdate, db: S
     return {"investigation_id": item.id, "email_id": item.email_id, "status": item.status}
 
 
-@router.post("/email-investigations/{investigation_id}/notes")
+@router.post("/email-investigations/{investigation_id}/notes", dependencies=[Depends(require_permission("email:investigate"))])
 def add_email_note(investigation_id: str, payload: EmailNoteCreate, db: Session = Depends(get_db)):
     item = db.get(EmailInvestigation, investigation_id)
     if item is None:
@@ -452,13 +463,13 @@ def add_email_note(investigation_id: str, payload: EmailNoteCreate, db: Session 
     return {"id": note.id, "note": note.note, "note_type": note.note_type, "created_at": note.created_at.isoformat() + "Z"}
 
 
-@router.get("/trusted-domains")
+@router.get("/trusted-domains", dependencies=[Depends(require_permission("email:manage"))])
 def list_trusted_domains(db: Session = Depends(get_db)):
     rows = db.scalars(select(TrustedDomain).where(TrustedDomain.is_active.is_(True)).order_by(TrustedDomain.domain))
     return {"items": [{"id": row.id, "domain": row.domain, "label": row.label, "is_demo": row.is_demo} for row in rows]}
 
 
-@router.post("/trusted-domains")
+@router.post("/trusted-domains", dependencies=[Depends(require_permission("email:manage"))])
 def add_trusted_domain(payload: TrustedDomainCreate, db: Session = Depends(get_db)):
     item = db.scalar(select(TrustedDomain).where(TrustedDomain.domain == payload.domain))
     if item:
@@ -472,7 +483,7 @@ def add_trusted_domain(payload: TrustedDomainCreate, db: Session = Depends(get_d
     return {"id": item.id, "domain": item.domain, "label": item.label, "is_demo": item.is_demo}
 
 
-@router.delete("/trusted-domains/{domain_id}")
+@router.delete("/trusted-domains/{domain_id}", dependencies=[Depends(require_permission("email:manage"))])
 def remove_trusted_domain(domain_id: int, db: Session = Depends(get_db)):
     item = db.get(TrustedDomain, domain_id)
     if item is None or not item.is_active:
@@ -530,17 +541,17 @@ def email_top_senders(db: Session) -> dict:
     return {"items": [{"sender_email": row.sender_email or "(missing sender)", "total_emails": row.total, "suspicious_count": row.suspicious or 0} for row in rows]}
 
 
-@router.get("/email-dashboard/stats")
+@router.get("/email-dashboard/stats", dependencies=[Depends(require_permission("dashboard:read"))])
 def email_dashboard_stats(db: Session = Depends(get_db)):
     return email_dashboard_data(db)
 
 
-@router.get("/email-dashboard/trends")
+@router.get("/email-dashboard/trends", dependencies=[Depends(require_permission("dashboard:read"))])
 def email_dashboard_trends_route(db: Session = Depends(get_db)):
     return email_dashboard_trends(db)
 
 
-@router.get("/email-dashboard/top-senders")
+@router.get("/email-dashboard/top-senders", dependencies=[Depends(require_permission("dashboard:read"))])
 def email_top_senders_route(db: Session = Depends(get_db)):
     return email_top_senders(db)
 

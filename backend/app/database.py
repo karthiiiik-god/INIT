@@ -38,6 +38,34 @@ def migrate_email_schema(database_engine=engine):
             connection.exec_driver_sql("ALTER TABLE emails ADD COLUMN links_json TEXT NOT NULL DEFAULT '[]'")
 
 
+def migrate_identity_schema(database_engine=engine):
+    """Add columns used by managed browser approval without replacing existing data."""
+    if database_engine.dialect.name != "sqlite":
+        return
+    with database_engine.begin() as connection:
+        tables = {row[0] for row in connection.exec_driver_sql(
+            "SELECT name FROM sqlite_master WHERE type='table'",
+        )}
+        if "browser_client_registrations" not in tables:
+            return
+        registration_columns = {
+            row[1] for row in connection.exec_driver_sql("PRAGMA table_info('browser_client_registrations')")
+        }
+        if "employee_id" not in registration_columns:
+            connection.exec_driver_sql(
+                "ALTER TABLE browser_client_registrations ADD COLUMN employee_id VARCHAR(80)",
+            )
+        if "managed_devices" in tables:
+            connection.exec_driver_sql(
+                """UPDATE browser_client_registrations
+                   SET employee_id = (
+                       SELECT managed_devices.employee_id FROM managed_devices
+                       WHERE managed_devices.id = browser_client_registrations.device_id
+                   )
+                   WHERE employee_id IS NULL""",
+            )
+
+
 def get_db():
     db = SessionLocal()
     try:

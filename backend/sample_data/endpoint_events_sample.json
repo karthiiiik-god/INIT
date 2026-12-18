@@ -1,0 +1,95 @@
+{
+  "events": [
+    {
+      "event_id": "00000000-0000-4000-8000-000000000101",
+      "employee_id": "E-1042",
+      "device_id": "00000000-0000-4000-8000-000000000002",
+      "session_id": "00000000-0000-4000-8000-000000000099",
+      "event_type": "FILE_ACCESS",
+      "resource_identifier": "Demo/QuarterlyForecast.xlsx",
+      "action": "DOWNLOAD",
+      "event_timestamp": "2026-12-17T09:00:00Z",
+      "source": "WINDOWS_SECURITY_EVENT_LOG",
+      "result": "SUCCESS",
+      "metadata": {"windows_event_id": 4663, "process_name": "EXCEL.EXE", "access_mask": "0x1"}
+    },
+    {
+      "event_id": "00000000-0000-4000-8000-000000000102",
+      "employee_id": "E-1042",
+      "device_id": "00000000-0000-4000-8000-000000000002",
+      "session_id": "00000000-0000-4000-8000-000000000099",
+      "event_type": "FILE_ACCESS",
+      "resource_identifier": "Demo/QuarterlyForecast.xlsx",
+      "action": "DOWNLOAD",
+      "event_timestamp": "2026-12-17T09:00:10Z",
+      "source": "WINDOWS_SECURITY_EVENT_LOG",
+      "result": "SUCCESS",
+      "metadata": {"windows_event_id": 4663, "process_name": "EXCEL.EXE", "access_mask": "0x1"}
+    },
+    {
+      "event_id": "00000000-0000-4000-8000-000000000103",
+      "employee_id": "E-1042",
+      "device_id": "00000000-0000-4000-8000-000000000002",
+      "session_id": "00000000-0000-4000-8000-000000000099",
+      "event_type": "FILE_ACCESS",
+      "resource_identifier": "Demo/QuarterlyForecast.xlsx",
+      "action": "DOWNLOAD",
+      "event_timestamp": "2026-12-17T09:00:20Z",
+      "source": "WINDOWS_SECURITY_EVENT_LOG",
+      "result": "SUCCESS",
+      "metadata": {"windows_event_id": 4663, "process_name": "EXCEL.EXE", "access_mask": "0x1"}
+    },
+    {
+      "event_id": "00000000-0000-4000-8000-000000000104",
+      "employee_id": "E-1042",
+      "device_id": "00000000-0000-4000-8000-000000000002",
+      "session_id": "00000000-0000-4000-8000-000000000099",
+      "event_type": "FILE_ACCESS",
+      "resource_identifier": "Demo/QuarterlyForecast.xlsx",
+      "action": "DOWNLOAD",
+      "event_timestamp": "2026-12-17T09:00:30Z",
+      "source": "WINDOWS_SECURITY_EVENT_LOG",
+      "result": "SUCCESS",
+      "metadata": {"windows_event_id": 4663, "process_name": "EXCEL.EXE", "access_mask": "0x1"}
+    },
+    {
+      "event_id": "00000000-0000-4000-8000-000000000105",
+      "employee_id": "E-1042",
+      "device_id": "00000000-0000-4000-8000-000000000002",
+      "session_id": "00000000-0000-4000-8000-000000000099",
+      "event_type": "FILE_ACCESS",
+      "resource_identifier": "Demo/QuarterlyForecast.xlsx",
+      "action": "DOWNLOAD",
+      "event_timestamp": "2026-12-17T09:00:40Z",
+      "source": "WINDOWS_SECURITY_EVENT_LOG",
+      "result": "SUCCESS",
+      "metadata": {"windows_event_id": 4663, "process_name": "EXCEL.EXE", "access_mask": "0x1"}
+    },
+    {
+      "event_id": "00000000-0000-4000-8000-000000000106",
+      "employee_id": "E-1042",
+      "device_id": "00000000-0000-4000-8000-000000000002",
+      "session_id": "00000000-0000-4000-8000-000000000099",
+      "event_type": "NETWORK_CONNECTION",
+      "resource_identifier": "8.8.8.8",
+      "action": "OUTBOUND_CONNECTION",
+      "event_timestamp": "2026-12-17T09:01:00Z",
+      "source": "PSUTIL_NETWORK",
+      "result": "SUCCESS",
+      "metadata": {"process_name": "APPROVED-TOOL.EXE", "remote_ip": "8.8.8.8", "remote_port": 443, "protocol": "TCP"}
+    },
+    {
+      "event_id": "00000000-0000-4000-8000-000000000107",
+      "employee_id": "E-1042",
+      "device_id": "00000000-0000-4000-8000-000000000002",
+      "session_id": "00000000-0000-4000-8000-000000000099",
+      "event_type": "REMOVABLE_MEDIA",
+      "resource_identifier": "E:\\",
+      "action": "CONNECTED",
+      "event_timestamp": "2026-12-17T09:02:00Z",
+      "source": "PSUTIL_REMOVABLE_MEDIA",
+      "result": "CONNECTED",
+      "metadata": {"volume_label": "USB"}
+    }
+  ]
+}

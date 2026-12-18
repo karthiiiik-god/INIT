@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 from sqlalchemy import create_engine, text
 
-from app.database import migrate_email_schema
+from app.database import migrate_email_schema, migrate_identity_schema
 from app.detection.email_engine import analyze_email
 from app.services.email_parser import parse_csv_record, parse_message_bytes
 from app.services.sample_emails import sample_email_rows
@@ -50,6 +50,22 @@ class DatabaseMigrationTests(unittest.TestCase):
             with test_engine.connect() as connection:
                 row = connection.execute(text("SELECT id, body, links_json FROM emails WHERE id='old-email'")).one()
             self.assertEqual(tuple(row), ("old-email", "preserve this evidence", "[]"))
+            test_engine.dispose()
+
+    def test_identity_migration_adds_browser_employee_link_and_backfills(self):
+        with tempfile.TemporaryDirectory() as directory:
+            test_engine = create_engine(f"sqlite:///{Path(directory, 'legacy-identity.db').as_posix()}")
+            with test_engine.begin() as connection:
+                connection.exec_driver_sql("CREATE TABLE managed_devices (id TEXT PRIMARY KEY, employee_id TEXT NOT NULL)")
+                connection.exec_driver_sql("CREATE TABLE browser_client_registrations (fingerprint_hash TEXT PRIMARY KEY, device_id TEXT NOT NULL)")
+                connection.exec_driver_sql("INSERT INTO managed_devices (id, employee_id) VALUES ('device-1', 'EMP-1')")
+                connection.exec_driver_sql("INSERT INTO browser_client_registrations (fingerprint_hash, device_id) VALUES ('fingerprint-1', 'device-1')")
+            migrate_identity_schema(test_engine)
+            with test_engine.connect() as connection:
+                row = connection.execute(text(
+                    "SELECT fingerprint_hash, device_id, employee_id FROM browser_client_registrations",
+                )).one()
+            self.assertEqual(tuple(row), ("fingerprint-1", "device-1", "EMP-1"))
             test_engine.dispose()
 
 

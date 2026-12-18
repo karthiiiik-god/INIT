@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Activity, AlertTriangle, ArrowRight, BadgeAlert, Fingerprint, Mail, ShieldAlert, UsersRound } from 'lucide-react'
+import { Activity, AlertTriangle, ArrowRight, BadgeAlert, Fingerprint, Laptop, Mail, ShieldAlert, UsersRound, Workflow } from 'lucide-react'
 import { Area, AreaChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import api, { getErrorMessage } from '../services/api'
 import { EmptyState, ErrorState, LoadingState, MetricCard, RiskBadge, StatusBadge } from '../components/Primitives'
@@ -13,19 +13,27 @@ function ChartTooltip({ active, payload, label }) {
   return <div className="chart-tooltip"><span>{label}</span>{payload.map((item) => <div key={item.dataKey}><i style={{ background: item.color }} />{item.name}: <b>{fmt(item.value)}</b></div>)}</div>
 }
 
-export default function Dashboard({ refreshKey, onNavigate, onOpenIncident, onOpenEmail }) {
+export default function Dashboard({ refreshKey, onNavigate, onOpenIncident, onOpenEmail, user }) {
   const [stats, setStats] = useState(null)
   const [emailStats, setEmailStats] = useState(null)
+  const [endpointStats, setEndpointStats] = useState(null)
+  const [securityAlerts, setSecurityAlerts] = useState([])
   const [error, setError] = useState('')
   const [emailError, setEmailError] = useState('')
+  const [endpointError, setEndpointError] = useState('')
   const [loading, setLoading] = useState(true)
   const load = async () => {
     setLoading(true); setError('')
-    const [activityResult, emailResult] = await Promise.allSettled([api.get('/dashboard/stats'), api.get('/email-dashboard/stats')])
+    const [activityResult, emailResult, endpointResult, alertResult] = await Promise.allSettled([
+      api.get('/dashboard/stats'), api.get('/email-dashboard/stats'), api.get('/endpoint/summary'), api.get('/security/alerts', { params: { limit: 6 } }),
+    ])
     if (activityResult.status === 'fulfilled') setStats(activityResult.value.data)
     else setError(getErrorMessage(activityResult.reason))
     if (emailResult.status === 'fulfilled') { setEmailStats(emailResult.value.data); setEmailError('') }
     else setEmailError(getErrorMessage(emailResult.reason))
+    if (endpointResult.status === 'fulfilled') { setEndpointStats(endpointResult.value.data); setEndpointError('') }
+    else setEndpointError(getErrorMessage(endpointResult.reason))
+    if (alertResult.status === 'fulfilled') setSecurityAlerts(alertResult.value.data.items || [])
     setLoading(false)
   }
   useEffect(() => { load() }, [refreshKey])
@@ -35,9 +43,10 @@ export default function Dashboard({ refreshKey, onNavigate, onOpenIncident, onOp
   const riskData = stats?.risk_distribution?.filter((item) => item.count > 0) || []
   const emailRiskData = emailStats?.risk_distribution?.filter((item) => item.count > 0) || []
   return <div className="page-content">
-    <div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> SECURITY OPERATIONS CENTER</div><h1>Good morning, Investigator<span className="heading-period">.</span></h1><p className="page-subtitle">A live overview of employee activity and potential data exposure.</p></div><button className="button button-secondary" onClick={() => onNavigate('upload')}><Activity size={15} /> Analyze activity logs</button></div>
+    <div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> SECURITY OPERATIONS CENTER</div><h1>Welcome, {user?.full_name || 'Investigator'}<span className="heading-period">.</span></h1><p className="page-subtitle">A live overview of employee activity, managed devices, and potential data exposure.</p></div><button className="button button-secondary" onClick={() => onNavigate('upload')}><Activity size={15} /> Analyze activity logs</button></div>
     {error && <div className="inline-warning">Some metrics may be out of date. {error}</div>}
     {emailError && <div className="inline-warning">Email metrics are unavailable. {emailError}</div>}
+    {endpointError && <div className="inline-warning">Endpoint metrics are unavailable. {endpointError}</div>}
     <div className="metrics-grid">
       <MetricCard label="ACTIVITIES ANALYZED" value={fmt(stats?.total_activities)} icon={Activity} accent="blue" detail="Original records preserved" trend />
       <MetricCard label="POTENTIAL INCIDENTS" value={fmt(stats?.total_incidents)} icon={BadgeAlert} accent="purple" detail="Awaiting investigator review" trend />
@@ -55,6 +64,24 @@ export default function Dashboard({ refreshKey, onNavigate, onOpenIncident, onOp
     </div>
     <section className="panel table-panel"><div className="panel-heading table-panel-heading"><div><div className="panel-kicker">REQUIRES ATTENTION</div><h2>Recent potential incidents</h2></div><button className="text-button with-arrow" onClick={() => onNavigate('incidents')}>View all incidents <ArrowRight size={14} /></button></div>
       {stats?.recent_incidents?.length ? <div className="table-scroll"><table><thead><tr><th>INCIDENT</th><th>EMPLOYEE</th><th>ACTIVITY</th><th>RISK</th><th>STATUS</th><th>DETECTED</th><th /></tr></thead><tbody>{stats.recent_incidents.map((item) => <tr key={item.id} onClick={() => onOpenIncident(item.id)} className="clickable-row"><td><span className="incident-code">SH-{item.id.slice(0, 8).toUpperCase()}</span></td><td><div className="employee-cell"><span className="mini-avatar">{item.employee_name?.split(' ').map((part) => part[0]).slice(0, 2).join('')}</span><div><strong>{item.employee_name}</strong><small>{item.employee_id}</small></div></div></td><td><div className="activity-cell"><strong>{item.detection_type.replaceAll('_', ' ')}</strong><small>{item.file_name || item.activity}</small></div></td><td><RiskBadge level={item.risk_level} /></td><td><StatusBadge status={item.status} /></td><td className="muted-cell">{dateLabel(item.timestamp)}</td><td className="row-arrow"><ArrowRight size={15} /></td></tr>)}</tbody></table></div> : <EmptyState title="Clear for now" detail="No potential incidents have been detected. Upload a CSV to analyze activity." />}
+    </section>
+    <div className="email-dashboard-heading endpoint-dashboard-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> MODULE 04–09 · ENDPOINT &amp; SESSION MONITORING</div><h2>Managed endpoint overview</h2><p>Authorized telemetry, server-derived detections, and attributed employee sessions.</p></div><button className="button button-secondary" onClick={() => onNavigate('endpoint_monitoring')}><Laptop size={15} /> Open endpoint monitoring</button></div>
+    <div className="metrics-grid endpoint-dashboard-metrics">
+      <MetricCard label="REGISTERED EMPLOYEES" value={fmt(endpointStats?.registered_employees)} icon={UsersRound} accent="blue" detail={`${fmt(endpointStats?.active_employees)} active accounts`} />
+      <MetricCard label="ONLINE DEVICES" value={fmt(endpointStats?.online_devices)} icon={Laptop} accent="purple" detail={`${fmt(endpointStats?.offline_devices)} offline · ${fmt(endpointStats?.registered_devices)} registered`} />
+      <MetricCard label="PENDING APPROVALS" value={fmt((endpointStats?.pending_access_requests || 0) + (endpointStats?.pending_device_approvals || 0))} icon={BadgeAlert} accent="yellow" detail={`${fmt(endpointStats?.pending_access_requests)} people · ${fmt(endpointStats?.pending_device_approvals)} devices`} />
+      <MetricCard label="SECURITY EVENTS TODAY" value={fmt(endpointStats?.endpoint_events_today)} icon={Activity} accent="blue" detail={`${fmt(endpointStats?.active_sessions)} active endpoint sessions`} />
+    </div>
+    <div className="metrics-grid endpoint-dashboard-metrics">
+      <MetricCard label="TOTAL SECURITY EVENTS" value={fmt(endpointStats?.total_security_events)} icon={Workflow} accent="blue" detail="CSV, email, endpoint, and auth evidence" />
+      <MetricCard label="CONFIDENTIAL FILE ACCESS" value={fmt(endpointStats?.confidential_file_access)} icon={Fingerprint} accent="purple" detail="Classified endpoint and CSV records" />
+      <MetricCard label="USB ACTIVITY" value={fmt(endpointStats?.usb_activity)} icon={Laptop} accent="yellow" detail="Reported removable media events" />
+      <MetricCard label="CRITICAL INCIDENTS" value={fmt(endpointStats?.critical_incidents)} icon={ShieldAlert} accent="critical" detail={`${fmt(endpointStats?.email_threats)} suspicious emails`} />
+    </div>
+    {(user?.permissions?.includes('*') || user?.permissions?.includes('identity:requests:manage')) && <div className="approval-dashboard-actions"><button className="button button-secondary" onClick={() => onNavigate('access_approvals')}>Review employee and device approvals <ArrowRight size={14} /></button></div>}
+    {endpointStats?.high_risk_employees?.length > 0 && <section className="panel table-panel endpoint-dashboard-alerts"><div className="panel-heading table-panel-heading"><div><div className="panel-kicker">REQUIRES INVESTIGATOR REVIEW</div><h2>Accounts with active endpoint alerts</h2></div><button className="text-button with-arrow" onClick={() => onNavigate('endpoint_monitoring')}>Review alerts <ArrowRight size={14} /></button></div><div className="table-scroll"><table><thead><tr><th>EMPLOYEE</th><th>HIGHEST SEVERITY</th><th>RISK SCORE</th><th>OPEN ALERTS</th></tr></thead><tbody>{endpointStats.high_risk_employees.map((item) => <tr key={item.employee_id}><td><strong>{item.employee_name}</strong><small className="endpoint-subcell">{item.employee_id}</small></td><td><RiskBadge level={item.highest_severity} /></td><td>{item.highest_score}</td><td>{item.open_alerts}</td></tr>)}</tbody></table></div></section>}
+    <section className="panel table-panel endpoint-dashboard-alerts"><div className="panel-heading table-panel-heading"><div><div className="panel-kicker">ENDPOINT &amp; AUTHENTICATION DETECTIONS</div><h2>Recent security alerts</h2></div><button className="text-button with-arrow" onClick={() => onNavigate('endpoint_monitoring')}>Review alerts <ArrowRight size={14} /></button></div>
+      {securityAlerts.length ? <div className="table-scroll"><table><thead><tr><th>ALERT</th><th>EMPLOYEE</th><th>RISK</th><th>STATUS</th><th>CREATED (UTC)</th><th /></tr></thead><tbody>{securityAlerts.map((item) => <tr key={item.id} className="clickable-row" onClick={() => onNavigate('endpoint_monitoring')}><td><div className="activity-cell"><strong>{item.title}</strong><small>{item.alert_type.replaceAll('_', ' ')}</small></div></td><td>{item.employee_name}<small className="endpoint-subcell">{item.employee_id}</small></td><td><RiskBadge level={item.severity} /></td><td><StatusBadge status={item.status} /></td><td className="nowrap">{dateLabel(item.created_at)}</td><td className="row-arrow"><ArrowRight size={15} /></td></tr>)}</tbody></table></div> : <EmptyState title="No endpoint security alerts" detail="Simulated or authorized endpoint events will appear after a server rule matches the evidence." />}
     </section>
     <div className="email-dashboard-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> CHECKPOINT 02 · EMAIL THREAT MONITORING</div><h2>Email security overview</h2><p>Phishing and impersonation indicators from ingested email evidence.</p></div><button className="button button-secondary" onClick={() => onNavigate('email_security')}><Mail size={15} /> Open email security</button></div>
     <div className="metrics-grid email-dashboard-metrics">
