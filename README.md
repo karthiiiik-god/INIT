@@ -96,6 +96,17 @@ Open the Vite URL printed in the terminal (normally `http://127.0.0.1:5173`). AP
 
 For later runs, **do not recreate `.venv` or reinstall packages**. In the backend terminal, activate the existing environment and start Uvicorn. In the frontend terminal, run `npm run dev`. Leave each server running in its own terminal; if the Vite command reports another process already owns port 5173, use that existing URL or stop its terminal with `Ctrl+C` before starting it again.
 
+### Demo from another computer on the same private network
+
+Run both servers on the host laptop. Keep the backend command bound to `127.0.0.1`; the Vite proxy forwards browser API calls to it. Stop any existing frontend server with `Ctrl+C`, then start the frontend with:
+
+```powershell
+cd frontend
+npm run dev:lan
+```
+
+On the host laptop, run `ipconfig` and find its Wi-Fi IPv4 address. On the other computer, open `http://<host-laptop-ip>:5173` (for example, `http://192.168.1.20:5173`), not `127.0.0.1`; on the other computer, `127.0.0.1` refers to itself. Keep both laptops on the same trusted private network. If Windows Firewall prompts on the host, allow Node/Vite on the private network. Local development OTPs remain in the host laptop's `backend/.dev_mailbox/` folder for the admin to retrieve and share during the demo.
+
 ## Sample data and API
 
 For Checkpoint 1, use **Upload evidence → Download sample CSV** or open the ready-to-upload [120-row activity sample](</C:/Users/User/Documents/ChatGPT/INITCYBER/backend/sample_data/activity_samples.csv>). For a larger test, upload the [2,500-row activity sample](</C:/Users/User/Documents/ChatGPT/INITCYBER/backend/sample_data/activity_samples_2500.csv>). The API also serves a fresh 120-row copy from `GET http://127.0.0.1:8000/api/sample-dataset`. Reuploading the same event rows does not create duplicate activity records or duplicate incidents.
